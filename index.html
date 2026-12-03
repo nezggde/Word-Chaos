@@ -461,6 +461,152 @@ dialog::backdrop { background: rgba(15, 18, 13, .53); backdrop-filter: blur(5px)
   .footer { align-items: flex-start; }
   .footer-actions { gap: 8px; }
 }
+
+/* APP LOADING SCREEN ------------------------------------------------------- */
+#appLoader {
+  --loader-glow: color-mix(in srgb, var(--accent-strong) 24%, transparent);
+  position: fixed; inset: 0; z-index: 99999; overflow: hidden; isolation: isolate;
+  display: grid; place-items: center; padding: 24px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--accent-wash), transparent 31rem),
+    radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 24rem),
+    var(--paper);
+  opacity: 1; visibility: visible;
+  transition: opacity .42s cubic-bezier(.22,.72,.22,1), visibility .42s ease;
+}
+#appLoader::before, #appLoader::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+}
+#appLoader::before {
+  inset: 0;
+  background-image: linear-gradient(var(--paper-grid) 1px, transparent 1px), linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 78%);
+  opacity: .8;
+}
+#appLoader::after {
+  width: min(76vw, 720px); aspect-ratio: 1; left: 50%; top: 48%;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 48%, transparent); border-radius: 50%;
+  transform: translate(-50%, -50%); opacity: .45;
+}
+#appLoader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-shell {
+  position: relative; width: min(100%, 1000px); min-height: min(720px, calc(100dvh - 48px));
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(4px, 1.2vw, 14px) 0;
+}
+.loader-topbar, .loader-footline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.loader-brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+.loader-brand-mark {
+  width: 37px; height: 37px; display: grid; place-items: center; flex: 0 0 auto;
+  border: 1px solid var(--line-strong); border-radius: 11px; background: var(--surface);
+  box-shadow: inset 0 0 0 3px var(--paper), 0 5px 16px var(--shadow-small);
+  font: 700 21px/1 var(--serif); letter-spacing: -.09em;
+}
+.loader-brand-name { display: block; font-size: .84rem; font-weight: 800; letter-spacing: -.045em; }
+.loader-brand-sub { display: block; margin-top: 3px; color: var(--faint); font: 650 .52rem/1.2 var(--mono); letter-spacing: .13em; }
+.loader-live {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: color-mix(in srgb, var(--surface) 68%, transparent);
+  font: 650 .55rem/1 var(--mono); letter-spacing: .09em; white-space: nowrap;
+}
+.loader-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 13%, transparent); animation: loader-live-pulse 1.8s ease-in-out infinite; }
+.loader-hero {
+  width: min(100%, 760px); margin: auto; padding: 45px 0 54px;
+  display: flex; align-items: center; justify-content: center; gap: clamp(34px, 7vw, 82px);
+}
+.loader-orbit {
+  position: relative; width: clamp(142px, 20vw, 202px); aspect-ratio: 1; flex: 0 0 auto;
+  display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-wash), transparent 68%);
+  animation: loader-orbit-arrive .9s cubic-bezier(.18,.8,.22,1) both;
+}
+.loader-orbit::before, .loader-orbit::after {
+  content: ""; position: absolute; border: 1px solid var(--line-strong); border-radius: 50%;
+}
+.loader-orbit::before { inset: 7%; opacity: .8; }
+.loader-orbit::after { inset: -5%; border-style: dashed; opacity: .5; animation: loader-ring-spin 32s linear infinite; }
+.loader-orbit-ring { position: absolute; inset: 18%; border: 1px solid color-mix(in srgb, var(--accent-strong) 64%, var(--line)); border-radius: 50%; animation: loader-ring-spin 17s linear infinite; }
+.loader-orbit-ring::before, .loader-orbit-ring::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 15px var(--loader-glow); }
+.loader-orbit-ring::before { top: 11%; left: 13%; }
+.loader-orbit-ring::after { right: 4%; bottom: 19%; width: 4px; height: 4px; background: var(--ink-soft); }
+.loader-orbit-core {
+  width: 43%; aspect-ratio: 1; display: grid; place-items: center; z-index: 1;
+  border: 1px solid var(--line-strong); border-radius: 27%; color: var(--ink); background: var(--surface);
+  box-shadow: inset 0 0 0 5px var(--paper), 0 13px 38px var(--shadow-small);
+  font: 700 clamp(42px, 6vw, 58px)/1 var(--serif); letter-spacing: -.11em;
+  animation: loader-core-breathe 3.4s ease-in-out infinite;
+}
+.loader-orbit-token {
+  position: absolute; z-index: 2; display: grid; place-items: center;
+  min-width: 29px; height: 29px; padding: 0 7px; border: 1px solid var(--line);
+  border-radius: 9px; color: var(--ink-soft); background: var(--surface);
+  box-shadow: 0 5px 18px var(--shadow-small); font: 700 .78rem/1 var(--serif);
+}
+.loader-token-a { top: 3%; right: 12%; transform: rotate(9deg); }
+.loader-token-b { bottom: 11%; left: 0; transform: rotate(-10deg); }
+.loader-token-c { right: -3%; bottom: 26%; min-width: 24px; height: 24px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); }
+.loader-copy { min-width: 0; max-width: 430px; animation: loader-copy-arrive .75s .12s cubic-bezier(.2,.8,.2,1) both; }
+.loader-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; color: var(--accent-strong); font: 700 .58rem/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.loader-eyebrow::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+.loader-headline { margin: 0; font-size: clamp(3rem, 6.6vw, 5.15rem); line-height: .91; font-weight: 760; letter-spacing: -.09em; }
+.loader-headline span { display: block; }
+.loader-headline em { color: var(--ink-soft); font-family: var(--serif); font-weight: 500; letter-spacing: -.085em; }
+.loader-description { max-width: 330px; margin: 18px 0 0; color: var(--muted); font-size: .83rem; line-height: 1.7; }
+.loader-bottom { width: min(100%, 660px); margin: 0 auto; animation: loader-copy-arrive .7s .22s ease both; }
+.loader-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-bottom: 11px; }
+.loader-status { color: var(--muted); font: 700 .58rem/1.4 var(--mono); letter-spacing: .1em; }
+.loader-percent { color: var(--ink); font: 700 .73rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.loader-track { position: relative; height: 5px; overflow: hidden; border-radius: 99px; background: var(--line); box-shadow: inset 0 1px 2px rgba(0,0,0,.04); }
+.loader-progress { position: relative; width: 0%; height: 100%; overflow: hidden; border-radius: inherit; background: linear-gradient(90deg, var(--accent-strong), var(--success)); box-shadow: 0 0 16px var(--loader-glow); transition: width .16s linear; }
+.loader-progress::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-100%); animation: loader-progress-shine 1.4s ease-in-out infinite; }
+.loader-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+.loader-step { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--faint); font: 650 .51rem/1.2 var(--mono); letter-spacing: .055em; transition: color .2s ease; }
+.loader-step-number { width: 17px; height: 17px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--line-strong); border-radius: 50%; color: inherit; font-size: .48rem; transition: all .2s ease; }
+.loader-step.is-active { color: var(--ink); }
+.loader-step.is-active .loader-step-number { border-color: var(--accent-strong); color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.loader-step.is-done { color: var(--success); }
+.loader-step.is-done .loader-step-number { border-color: color-mix(in srgb, var(--success) 50%, var(--line)); color: var(--success); }
+.loader-footline { margin-top: 28px; color: var(--faint); font: 600 .51rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.loader-footline span:last-child { text-align: right; }
+@keyframes loader-ring-spin { to { transform: rotate(360deg); } }
+@keyframes loader-live-pulse { 50% { opacity: .48; box-shadow: 0 0 0 7px color-mix(in srgb, var(--success) 6%, transparent); } }
+@keyframes loader-core-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes loader-orbit-arrive { from { opacity: 0; transform: scale(.82) rotate(-12deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes loader-copy-arrive { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes loader-progress-shine { to { transform: translateX(100%); } }
+@media (max-width: 640px) {
+  #appLoader { padding: 20px 19px; }
+  .loader-shell { min-height: calc(100dvh - 40px); padding: 3px 0 4px; }
+  .loader-brand-mark { width: 33px; height: 33px; border-radius: 10px; }
+  .loader-live { padding: 7px 8px; font-size: .48rem; }
+  .loader-hero { flex-direction: column; gap: 25px; padding: 23px 0 28px; text-align: center; }
+  .loader-orbit { width: clamp(116px, 34vw, 150px); }
+  .loader-copy { max-width: 360px; }
+  .loader-eyebrow { justify-content: center; margin-bottom: 12px; font-size: .51rem; }
+  .loader-eyebrow::before { width: 15px; }
+  .loader-headline { font-size: clamp(2.75rem, 12vw, 4rem); }
+  .loader-description { max-width: 285px; margin: 13px auto 0; font-size: .76rem; }
+  .loader-bottom { margin-top: auto; }
+  .loader-steps { gap: 5px; margin-top: 14px; }
+  .loader-step { flex-direction: column; align-items: flex-start; gap: 5px; font-size: .43rem; }
+  .loader-step-number { width: 16px; height: 16px; }
+  .loader-footline { margin-top: 20px; font-size: .45rem; }
+}
+@media (max-height: 650px) and (min-width: 641px) {
+  .loader-shell { min-height: calc(100dvh - 35px); }
+  .loader-hero { padding: 24px 0 28px; }
+  .loader-orbit { width: 150px; }
+  .loader-headline { font-size: 3.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-live-dot, .loader-orbit, .loader-orbit-ring, .loader-orbit-core,
+  .loader-progress::after, .loader-copy, .loader-bottom { animation: none !important; }
+  .loader-progress { transition: none; }
+  #appLoader { transition-duration: .12s; }
+}
+
 </style>
 <script>
 // Apply the saved palette before first paint to avoid a visible theme flash.
@@ -469,15 +615,59 @@ try {
   if (storedPalette === 'dark' || storedPalette === 'light') document.documentElement.dataset.theme = storedPalette;
 } catch (_) { /* Private browsing can disable storage; the default palette is fine. */ }
 </script>
-<link rel="manifest" href="./manifest.json">
 </head>
 <body>
+
+<div id="appLoader" role="status" aria-live="polite" aria-label="Loading Word Chaos">
+  <div class="loader-shell">
+    <div class="loader-topbar">
+      <div class="loader-brand">
+        <span class="loader-brand-mark" aria-hidden="true">W</span>
+        <span><span class="loader-brand-name">WORD CHAOS</span><span class="loader-brand-sub">VOCABULARY STUDIO</span></span>
+      </div>
+      <span class="loader-live"><span class="loader-live-dot"></span> YOUR WORD SPACE</span>
+    </div>
+
+    <main class="loader-hero">
+      <div class="loader-orbit" aria-hidden="true">
+        <span class="loader-orbit-ring"></span>
+        <span class="loader-orbit-core">W</span>
+        <span class="loader-orbit-token loader-token-a">Aa</span>
+        <span class="loader-orbit-token loader-token-b">?!</span>
+        <span class="loader-orbit-token loader-token-c">✦</span>
+      </div>
+      <div class="loader-copy">
+        <p class="loader-eyebrow">A LITTLE MORE WORDLY</p>
+        <h1 class="loader-headline"><span>Words open</span><span><em>new worlds.</em></span></h1>
+        <p class="loader-description">Find a new favourite. Discover its meaning. Make it yours.</p>
+      </div>
+    </main>
+
+    <div class="loader-bottom">
+      <div class="loader-progress-head">
+        <span class="loader-status" id="loaderStatus">RESTORING YOUR WORD SPACE</span>
+        <strong class="loader-percent" id="loaderPercent">00%</strong>
+      </div>
+      <div class="loader-track" role="progressbar" aria-label="Word Chaos startup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loaderProgressTrack">
+        <div class="loader-progress" id="loaderProgress"></div>
+      </div>
+      <div class="loader-steps" aria-hidden="true">
+        <div class="loader-step is-active" data-loader-step="0"><span class="loader-step-number">01</span><span>YOUR SPACE</span></div>
+        <div class="loader-step" data-loader-step="1"><span class="loader-step-number">02</span><span>WORD VAULT</span></div>
+        <div class="loader-step" data-loader-step="2"><span class="loader-step-number">03</span><span>DAILY HUNT</span></div>
+        <div class="loader-step" data-loader-step="3"><span class="loader-step-number">04</span><span>READY</span></div>
+      </div>
+    </div>
+
+    <div class="loader-footline"><span>BUILT FOR THE CURIOUS</span><span>WORD CHAOS&nbsp; / &nbsp;WC.05</span></div>
+  </div>
+</div>
 <div class="page">
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Word Chaos home">
       <span class="brand-mark" aria-hidden="true">W</span>
       <span class="brand-name">Word Chaos</span>
-      <span class="brand-version">/ WC.03</span>
+      <span class="brand-version">/ WC.05</span>
     </a>
     <nav class="header-tools" aria-label="App controls">
       <button class="header-link" id="detailsButton" type="button">Details</button>
@@ -1726,20 +1916,74 @@ function restoreUserState() {
   renderHistory();
   renderFavorites();
 }
-async function boot() {
-  restoreUserState();
-  updateWordInsights("");
-  await loadWordVault();
-  initDailyHunt();
-  els.sessionMode.textContent = state.mode[0].toUpperCase() + state.mode.slice(1);
-}
-boot();
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+function setLoaderStage(index, message) {
+  const status = document.getElementById("loaderStatus");
+  if (status && message) status.textContent = message;
+  document.querySelectorAll("[data-loader-step]").forEach(step => {
+    const stepIndex = Number(step.dataset.loaderStep);
+    step.classList.toggle("is-active", stepIndex === index);
+    step.classList.toggle("is-done", stepIndex < index);
   });
 }
 
+function paintLoaderProgress(value) {
+  const safeValue = Math.max(0, Math.min(100, Math.round(value)));
+  const bar = document.getElementById("loaderProgress");
+  const percent = document.getElementById("loaderPercent");
+  const track = document.getElementById("loaderProgressTrack");
+  if (bar) bar.style.width = `${safeValue}%`;
+  if (percent) percent.textContent = `${String(safeValue).padStart(2, "0")}%`;
+  if (track) track.setAttribute("aria-valuenow", String(safeValue));
+}
+
+async function boot() {
+  const loader = document.getElementById("appLoader");
+  const startedAt = performance.now();
+  let startupFinished = false;
+  let frameId = 0;
+
+  // Let the progress indicator move smoothly, but hold at 92% until the app is ready.
+  const animateProgress = () => {
+    const elapsed = performance.now() - startedAt;
+    paintLoaderProgress(Math.min(92, (elapsed / 4550) * 92));
+    if (!startupFinished) frameId = requestAnimationFrame(animateProgress);
+  };
+  frameId = requestAnimationFrame(animateProgress);
+
+  try {
+    setLoaderStage(0, "RESTORING YOUR WORD SPACE");
+    restoreUserState();
+    updateWordInsights("");
+
+    setLoaderStage(1, "PREPARING THE WORD VAULT");
+    await loadWordVault();
+
+    setLoaderStage(2, "SETTING UP DAILY WORD HUNT");
+    initDailyHunt();
+    els.sessionMode.textContent = state.mode[0].toUpperCase() + state.mode.slice(1);
+  } catch (error) {
+    console.error("Word Chaos startup error:", error);
+    setLoaderStage(2, "FINISHING YOUR WORD SPACE");
+  } finally {
+    // Keep the branded opening on screen for roughly five seconds, even on fast devices.
+    const minimumVisibleTime = 4620;
+    const remaining = Math.max(0, minimumVisibleTime - (performance.now() - startedAt));
+    await new Promise(resolve => window.setTimeout(resolve, remaining));
+
+    startupFinished = true;
+    if (frameId) cancelAnimationFrame(frameId);
+    setLoaderStage(3, "YOUR WORD SPACE IS READY");
+    paintLoaderProgress(100);
+
+    // Briefly let the completed state register before the fade-out.
+    await new Promise(resolve => window.setTimeout(resolve, 90));
+    if (loader) {
+      loader.classList.add("is-hidden");
+      window.setTimeout(() => loader.remove(), 500);
+    }
+  }
+}
+boot();
 </script>
 </body>
 </html>
